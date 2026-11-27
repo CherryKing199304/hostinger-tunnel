@@ -1,0 +1,8 @@
+# 通用示例：端口须与 App 设置一致；按你的客户端配置方式合并。
+# Generic example: match the app's SOCKS port and merge into your client config.
+proxies:
+  - name: Local-SSH
+    type: socks5
+    server: 127.0.0.1
+    port: 19181
+    udp: false
