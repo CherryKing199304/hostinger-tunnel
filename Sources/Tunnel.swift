@@ -44,6 +44,11 @@ final class SSHTunnel {
         let fd = socket(AF_INET, SOCK_STREAM, 0)
         guard fd >= 0 else { throw tunnelError("port.unavailable") }
         defer { close(fd) }
+        // 与 OpenSSH 监听一致，允许上一条连接的 TIME_WAIT 复用。
+        var reuse: Int32 = 1
+        guard setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, socklen_t(MemoryLayout<Int32>.size)) == 0 else {
+            throw tunnelError("port.unavailable")
+        }
         var address = loopback(port: port)
         let result = withUnsafePointer(to: &address) { ptr in
             ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
